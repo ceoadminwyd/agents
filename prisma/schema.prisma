@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Agent {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name       String
+  telegramId String?   @unique
+  createdAt  DateTime  @default(now())
+  contacts   Contact[]
+
+  uplineId   String?
+  upline     Agent?    @relation("AgentUpline", fields: [uplineId], references: [id])
+  downlines  Agent[]   @relation("AgentUpline")
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  market    String   @default("Cold")
+  notes     String?
+  agentId   String
+  agent     Agent    @relation(fields: [agentId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
